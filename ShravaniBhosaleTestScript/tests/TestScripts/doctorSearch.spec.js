@@ -60,7 +60,7 @@ test.describe('TS_DoctorSearch_03 - Doctor Search Suggestions & Entry Points (TD
   test('TC_DS01_07 (Positive): Specialization auto-suggestions and subsequent doctor search', async () => {
     const { location, specializationQuery, expectedSuggestion } = testData.partialSpecializationSearch;
 
-    await doctorSearchActions.selectCityFromSuggestions(location, location);
+    await doctorSearchActions.ensureCitySelected(location, location);
     const suggestions = await doctorSearchActions.selectSpecializationFromSuggestions(
       specializationQuery,
       expectedSuggestion
@@ -121,7 +121,7 @@ test.describe('TS_DoctorSearch_03 - Doctor Search Suggestions & Entry Points (TD
     const { location, synonymQuery, expectedSuggestion, expectedResultKeyword } =
       testData.synonymSearch;
 
-    await doctorSearchActions.selectCityFromSuggestions(location, location);
+    await doctorSearchActions.ensureCitySelected(location, location);
     const suggestions = await doctorSearchActions.selectSpecializationFromSuggestions(
       synonymQuery,
       expectedSuggestion

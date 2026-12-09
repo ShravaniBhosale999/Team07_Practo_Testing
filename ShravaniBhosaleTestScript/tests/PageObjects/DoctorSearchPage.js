@@ -9,7 +9,6 @@ class DoctorSearchPage extends BasePage {
     super(page);
 
     this.localityInput = page.locator('input[data-qa-id="omni-searchbox-locality"]');
-    this.localityClearButton = page.locator('.c-omni__wrapper--locality span.c-omni-clear');
     this.localitySuggestionsList = page.locator(
       '.c-omni__wrapper--locality div[data-qa-id="omni-suggestions-list"]'
     );
@@ -18,7 +17,6 @@ class DoctorSearchPage extends BasePage {
     );
 
     this.keywordInput = page.locator('input[data-qa-id="omni-searchbox-keyword"]');
-    this.keywordClearButton = page.locator('.c-omni__wrapper--keyword span.c-omni-clear');
     this.keywordSuggestionsList = page.locator(
       '.c-omni__wrapper--keyword div[data-qa-id="omni-suggestions-list"]'
     );
@@ -38,8 +36,27 @@ class DoctorSearchPage extends BasePage {
     this.doctorCards = page.locator('[data-qa-id="doctor_card"]');
   }
 
+  async waitForAutocompleteOrThrow(queryText, triggerAction) {
+    const responsePromise = this.page
+      .waitForResponse(
+        (res) => res.url().includes('/cerebro/v3/autocomplete'),
+        { timeout: 10000 }
+      )
+      .catch(() => null);
+
+    await triggerAction();
+    const autocompleteResponse = await responsePromise;
+    if (autocompleteResponse && autocompleteResponse.status() === 403) {
+      throw new Error(
+        `Practo autocomplete API returned HTTP 403 for "${queryText}" (blocked by Practo anti-bot WAF).`
+      );
+    }
+  }
+
   async enterLocationQuery(locationText) {
-    await this.clearAndType(this.localityInput, this.localityClearButton, locationText);
+    await this.waitForAutocompleteOrThrow(locationText, () =>
+      this.clearAndType(this.localityInput, locationText)
+    );
     await this.localitySuggestionsList.waitFor({ state: 'visible', timeout: 10000 });
   }
 
@@ -49,13 +66,27 @@ class DoctorSearchPage extends BasePage {
   }
 
   async selectLocationSuggestion(expectedCity) {
-    const cityMatcher = new RegExp(`^${escapeRegExp(expectedCity.trim())}$`, 'i');
-    const exactMatch = this.localitySuggestionTitles.filter({ hasText: cityMatcher }).first();
-    await this.clickWhenVisible(exactMatch);
+    const trimmedCity = expectedCity.trim();
+    const cityPattern = /^(bangalore|bengaluru)$/i.test(trimmedCity)
+      ? /^(Bangalore|Bengaluru)$/i
+      : new RegExp(`^${escapeRegExp(trimmedCity)}$`, 'i');
+
+    const exactMatch = this.localitySuggestionTitles.filter({ hasText: cityPattern }).first();
+    if (await exactMatch.isVisible().catch(() => false)) {
+      await exactMatch.click();
+      return;
+    }
+
+    const partialMatch = this.localitySuggestionTitles
+      .filter({ hasText: new RegExp(escapeRegExp(trimmedCity), 'i') })
+      .first();
+    await this.clickWhenVisible(partialMatch);
   }
 
   async enterSpecializationQuery(specializationText, waitForSuggestions = true) {
-    await this.clearAndType(this.keywordInput, this.keywordClearButton, specializationText);
+    await this.waitForAutocompleteOrThrow(specializationText, () =>
+      this.clearAndType(this.keywordInput, specializationText)
+    );
     if (waitForSuggestions) {
       await this.keywordSuggestionsList.waitFor({ state: 'visible', timeout: 10000 });
     }
@@ -68,11 +99,24 @@ class DoctorSearchPage extends BasePage {
     return (await this.keywordSuggestionTitles.allTextContents()).map((text) => text.trim());
   }
 
+  async waitForResultsPage() {
+    // Wait until Practo leaves the /doctors landing page so h1 does not resolve on the old banner.
+    await this.page.waitForURL((url) => !url.pathname.endsWith('/doctors'), { timeout: 20000 });
+    await this.page.waitForLoadState('domcontentloaded');
+    const title = await this.page.title();
+    if (/Access Denied|Challenge Validation/i.test(title)) {
+      throw new Error(
+        `Practo blocked results page "${this.page.url()}" with "${title}".`
+      );
+    }
+    await this.resultsHeading.waitFor({ state: 'visible', timeout: 15000 });
+  }
+
   async selectSpecializationSuggestion(expectedSpecialization) {
     const specMatcher = new RegExp(`^${escapeRegExp(expectedSpecialization.trim())}$`, 'i');
     const exactMatch = this.keywordSuggestionTitles.filter({ hasText: specMatcher }).first();
     await this.clickWhenVisible(exactMatch);
-    await this.resultsHeading.waitFor({ state: 'visible', timeout: 20000 });
+    await this.waitForResultsPage();
   }
 
   async getPopularQuickLinkLabels() {
@@ -85,7 +129,7 @@ class DoctorSearchPage extends BasePage {
       .filter({ hasText: new RegExp(`^${escapeRegExp(linkLabel.trim())}$`, 'i') })
       .first();
     await this.clickWhenVisible(quickLink);
-    await this.resultsHeading.waitFor({ state: 'visible', timeout: 20000 });
+    await this.waitForResultsPage();
   }
 
   async openOthersDropdown() {
@@ -99,7 +143,7 @@ class DoctorSearchPage extends BasePage {
       .filter({ hasText: new RegExp(`^${escapeRegExp(specialityLabel.trim())}$`, 'i') })
       .first();
     await this.clickWhenVisible(targetOption);
-    await this.resultsHeading.waitFor({ state: 'visible', timeout: 20000 });
+    await this.waitForResultsPage();
   }
 
   async getResultsHeadingText() {

@@ -48,7 +48,7 @@ When(
 );
 
 When('I select location {string}', async function (city) {
-  await this.doctorSearchActions.selectCityFromSuggestions(city, city);
+  await this.doctorSearchActions.ensureCitySelected(city, city);
 });
 
 When(

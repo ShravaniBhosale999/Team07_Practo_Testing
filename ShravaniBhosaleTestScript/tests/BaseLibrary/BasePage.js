@@ -8,7 +8,7 @@ class BasePage {
 
   async navigateTo(targetUrl) {
     await this.page.goto(targetUrl, {
-      waitUntil: 'domcontentloaded',
+      waitUntil: 'load',
       timeout: 30000,
     });
   }
@@ -18,15 +18,11 @@ class BasePage {
     await locator.click();
   }
 
-  async clearAndType(inputLocator, clearLocator, text) {
+  async clearAndType(inputLocator, text) {
     await inputLocator.waitFor({ state: 'visible', timeout: 15000 });
     await inputLocator.click();
-    if (await clearLocator.isVisible().catch(() => false)) {
-      await clearLocator.click();
-    } else {
-      await inputLocator.fill('');
-    }
-    await inputLocator.pressSequentially(text, { delay: 35 });
+    await inputLocator.fill('');
+    await inputLocator.pressSequentially(text, { delay: 40 });
   }
 
   async getTrimmedText(locator) {

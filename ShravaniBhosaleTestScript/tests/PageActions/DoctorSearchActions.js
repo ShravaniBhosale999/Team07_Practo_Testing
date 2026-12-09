@@ -16,6 +16,14 @@ class DoctorSearchActions {
     await this.homePage.goToFindDoctors();
   }
 
+  async ensureCitySelected(cityInput, cityToSelect = cityInput) {
+    const currentCity = await this.doctorSearchPage.getInputValue(this.doctorSearchPage.localityInput);
+    if (currentCity.toLowerCase() === cityToSelect.trim().toLowerCase()) {
+      return [currentCity];
+    }
+    return this.selectCityFromSuggestions(cityInput, cityToSelect);
+  }
+
   async selectCityFromSuggestions(cityInput, cityToSelect = cityInput) {
     await this.doctorSearchPage.enterLocationQuery(cityInput);
     const suggestions = await this.doctorSearchPage.getLocationSuggestionTexts();
@@ -30,23 +38,28 @@ class DoctorSearchActions {
     return suggestions;
   }
 
-  async searchByCityAndSpecialization(cityInput, specInput, expectedCity = cityInput, expectedSpec = specInput) {
+  async searchByCityAndSpecialization(
+    cityInput,
+    specInput,
+    expectedCity = cityInput,
+    expectedSpec = specInput
+  ) {
     await this.selectCityFromSuggestions(cityInput, expectedCity);
     await this.selectSpecializationFromSuggestions(specInput, expectedSpec);
   }
 
   async searchUsingOthersDropdown(cityInput, specialityLabel) {
-    await this.selectCityFromSuggestions(cityInput, cityInput);
+    await this.ensureCitySelected(cityInput, cityInput);
     await this.doctorSearchPage.selectFromOthersDropdown(specialityLabel);
   }
 
   async getPopularQuickLinksForCity(cityInput) {
-    await this.selectCityFromSuggestions(cityInput, cityInput);
+    await this.ensureCitySelected(cityInput, cityInput);
     return this.doctorSearchPage.getPopularQuickLinkLabels();
   }
 
   async typeInvalidSpecialization(cityInput, invalidKeyword) {
-    await this.selectCityFromSuggestions(cityInput, cityInput);
+    await this.ensureCitySelected(cityInput, cityInput);
     await this.doctorSearchPage.enterSpecializationQuery(invalidKeyword, false);
     // Allow debounce window for suggestion network call to settle before checking list absence.
     await this.page.waitForTimeout(1200);
@@ -57,7 +70,9 @@ class DoctorSearchActions {
     const heading = await this.doctorSearchPage.getResultsHeadingText();
     const cardCount = await this.doctorSearchPage.getDoctorCardCount();
     const activeCity = await this.doctorSearchPage.getInputValue(this.doctorSearchPage.localityInput);
-    const activeKeyword = await this.doctorSearchPage.getInputValue(this.doctorSearchPage.keywordInput);
+    const activeKeyword = await this.doctorSearchPage.getInputValue(
+      this.doctorSearchPage.keywordInput
+    );
 
     return {
       url: this.page.url(),
