@@ -1,11 +1,22 @@
 {
-  "name": "rohanhaketestscript",
+  "name": "shravanibhosaletestscript",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {},
-  "keywords": [],
-  "author": "",
+  "description": "Practo Doctor Search (TS_DoctorSearch_03) automation using Playwright, Cucumber (BDD), Playwright Test (TDD), and POM",
+  "main": "playwright.config.js",
+  "scripts": {
+    "test:tdd": "playwright test",
+    "test:bdd": "cucumber-js",
+    "test": "npm run test:tdd && npm run test:bdd"
+  },
+  "keywords": [
+    "playwright",
+    "cucumber",
+    "pom",
+    "bdd",
+    "tdd",
+    "practo"
+  ],
+  "author": "Shravani Bhosale",
   "license": "ISC",
   "type": "commonjs",
   "devDependencies": {

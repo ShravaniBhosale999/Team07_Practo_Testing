@@ -1,0 +1,68 @@
+{
+  "scenarioId": "TS_DoctorSearch_03",
+  "popularQuickLinkCheck": {
+    "location": "Pune",
+    "missingQuickLink": "Dentist",
+    "availableQuickLink": "Dermatologist"
+  },
+  "othersDropdownSearch": {
+    "location": "Pune",
+    "specialization": "Physiotherapist"
+  },
+  "partialLocationSearch": {
+    "locationQuery": "Beng",
+    "expectedSuggestion": "Bangalore",
+    "specialization": "Dentist"
+  },
+  "partialSpecializationSearch": {
+    "location": "Pune",
+    "specializationQuery": "Orth",
+    "expectedSuggestion": "Orthopedist"
+  },
+  "caseInsensitiveDatasets": [
+    {
+      "label": "Title Case",
+      "location": "Pune",
+      "specialization": "Pediatrician",
+      "expectedCity": "Pune",
+      "expectedSpecialization": "Pediatrician"
+    },
+    {
+      "label": "Lowercase",
+      "location": "pune",
+      "specialization": "pediatrician",
+      "expectedCity": "Pune",
+      "expectedSpecialization": "Pediatrician"
+    },
+    {
+      "label": "Uppercase",
+      "location": "PUNE",
+      "specialization": "PEDIATRICIAN",
+      "expectedCity": "Pune",
+      "expectedSpecialization": "Pediatrician"
+    },
+    {
+      "label": "Mixed Case",
+      "location": "pUnE",
+      "specialization": "pEdIaTriciaN",
+      "expectedCity": "Pune",
+      "expectedSpecialization": "Pediatrician"
+    }
+  ],
+  "whitespaceSearch": {
+    "locationWithSpaces": " Pune ",
+    "expectedCity": "Pune",
+    "specializationWithSpaces": " Dentist ",
+    "expectedSpecialization": "Dentist"
+  },
+  "synonymSearch": {
+    "location": "Pune",
+    "synonymQuery": "Skin doctor",
+    "expectedSuggestion": "Skin Doctor",
+    "expectedResultKeyword": "Dermatologist"
+  },
+  "negativeInvalidSearch": {
+    "location": "Pune",
+    "invalidSpecialization": "zzzinvalidspec999"
+  }
+}

@@ -1,8 +1,8 @@
-
-# Playwright
+# Playwright & Cucumber
 node_modules/
 /test-results/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
+/reports/
