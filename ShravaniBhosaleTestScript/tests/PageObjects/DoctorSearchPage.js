@@ -119,21 +119,36 @@ class DoctorSearchPage extends BasePage {
     await this.waitForResultsPage();
   }
 
+  async dismissSearchSuggestions() {
+    await this.resultsHeading.click({ position: { x: 10, y: 10 } });
+    const suggestionsOverlay = this.page.locator('div[data-qa-id="omni-suggestions-list"]').first();
+    await suggestionsOverlay.waitFor({ state: 'hidden', timeout: 5000 }).catch(() => {});
+  }
+
+  async scrollToCenterAndClick(locator) {
+    await locator.waitFor({ state: 'visible', timeout: 15000 });
+    await locator.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await locator.click();
+  }
+
   async getPopularQuickLinkLabels() {
+    await this.dismissSearchSuggestions();
     await this.popularSearchesSection.waitFor({ state: 'visible', timeout: 10000 });
     return (await this.popularSearchLinks.allTextContents()).map((label) => label.trim());
   }
 
   async clickPopularQuickLink(linkLabel) {
+    await this.dismissSearchSuggestions();
     const quickLink = this.popularSearchLinks
       .filter({ hasText: new RegExp(`^${escapeRegExp(linkLabel.trim())}$`, 'i') })
       .first();
-    await this.clickWhenVisible(quickLink);
+    await this.scrollToCenterAndClick(quickLink);
     await this.waitForResultsPage();
   }
 
   async openOthersDropdown() {
-    await this.clickWhenVisible(this.othersDropdownTrigger);
+    await this.dismissSearchSuggestions();
+    await this.scrollToCenterAndClick(this.othersDropdownTrigger);
     await this.othersDropdownContainer.waitFor({ state: 'visible', timeout: 10000 });
   }
 
@@ -142,7 +157,7 @@ class DoctorSearchPage extends BasePage {
     const targetOption = this.othersSpecialityLinks
       .filter({ hasText: new RegExp(`^${escapeRegExp(specialityLabel.trim())}$`, 'i') })
       .first();
-    await this.clickWhenVisible(targetOption);
+    await this.scrollToCenterAndClick(targetOption);
     await this.waitForResultsPage();
   }
 
