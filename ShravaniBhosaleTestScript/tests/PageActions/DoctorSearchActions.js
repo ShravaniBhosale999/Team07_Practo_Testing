@@ -1,4 +1,5 @@
 const { HomePage } = require('../PageObjects/HomePage');
+const { LoginPage } = require('../PageObjects/LoginPage');
 const { DoctorSearchPage } = require('../PageObjects/DoctorSearchPage');
 
 class DoctorSearchActions {
@@ -8,11 +9,19 @@ class DoctorSearchActions {
   constructor(page) {
     this.page = page;
     this.homePage = new HomePage(page);
+    this.loginPage = new LoginPage(page);
     this.doctorSearchPage = new DoctorSearchPage(page);
   }
 
   async openFindDoctorsFromHome() {
     await this.homePage.openPractoHome();
+
+    const username = process.env.PRACTO_USERNAME;
+    const password = process.env.PRACTO_PASSWORD;
+    if (username && password) {
+      await this.loginPage.login(username, password);
+    }
+
     await this.homePage.goToFindDoctors();
   }
 

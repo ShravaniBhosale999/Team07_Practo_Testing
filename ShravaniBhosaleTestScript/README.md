@@ -38,7 +38,12 @@ Automated test suite for **Practo (`https://www.practo.com/`)** covering **Test 
    cd ShravaniBhosaleTestScript
    npm install
    ```
-2. Run **TDD (Playwright Test)** suite:
+2. *(Optional)* Set your Practo login credentials in PowerShell so tests log in first before navigating to Find Doctors:
+   ```powershell
+   $env:PRACTO_USERNAME="your_email_or_phone"
+   $env:PRACTO_PASSWORD="your_password"
+   ```
+3. Run **TDD (Playwright Test)** suite:
    ```bash
    npm run test:tdd
    ```
